@@ -1,0 +1,11 @@
+# Jupyter
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Local data cache (re-download with the notebook)
+project-1-displacement-trends/data/raw/
+
+# OS / editor
+.DS_Store
+.vscode/
