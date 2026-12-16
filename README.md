@@ -1,7 +1,7 @@
 # Displacement Trends Across Africa
 
 **A data analytics portfolio project using public UNHCR data**
-Author: **[Your Name]** | [LinkedIn] | [Email]
+Author: Chala Wakshuma | www.linkedin.com/in/chala-wakshuma-a3b681184 | sanyiihundaol@gmail.com
 
 > **Question:** How have the numbers of refugees, asylum-seekers and internally displaced people (IDPs) changed across African countries over time, and which countries drive those changes?
 
