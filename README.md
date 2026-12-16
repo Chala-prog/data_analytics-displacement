@@ -27,20 +27,22 @@ This project answers five sub-questions:
 
 | Item | Detail |
 |---|---|
-| Source | UNHCR Refugee Statistics, population statistics API (`api.unhcr.org/population/v1/population/`) |
-| Web access | https://www.unhcr.org/refugee-statistics/ |
+| Source | UNHCR Refugee Data Portal, data series `PopStatsOfficial` (official population statistics on forced displacement and statelessness) |
+| Portal | https://refugeedata.unhcr.org/ |
+| Access | Open Data API, single bulk CSV download: `https://api-data.unhcr.org/api/v0/data/export/PopStatsOfficial` (no key needed) |
+| API guide | https://refugeedata.unhcr.org/en/documentation/technical-reference/api/ |
 | Context | https://www.unhcr.org/africa/ |
-| Coverage | 54 African countries (ISO3 list in the notebook), from 2005 to the latest available year |
-| Granularity | Year x country of origin x country of asylum (aggregated figures only) |
-| Date downloaded | [DD Month YYYY, shown in notebook section 6] |
+| Coverage | 54 African countries (ISO3 list in the notebook), year-end values from 2005 to the latest year |
+| Population groups | Refugees under UNHCR's mandate (`REF_UNHCR`), asylum-seekers (`ASY`), IDPs (`IDP_IDMC`) |
+| Date downloaded | [DD Month YYYY, printed in notebook section 6] |
 | Data protection | Public aggregate statistics only. No confidential or identifiable beneficiary data. |
 
-Two queries are used: **A**, people in African countries of asylum (this includes IDPs), and **B**, refugees and asylum-seekers from African countries of origin.
+The raw CSV is not committed to the repo (it is large and subject to UNHCR's terms of use). The notebook downloads it once and caches it locally.
 
 ## 3. Tools and methods
 
-- **requests** to download from the API with pagination and local caching
-- **pandas** to clean, aggregate and calculate year-on-year change and compound annual growth rate (CAGR)
+- **requests** for one bulk download from the UNHCR Data API, cached locally (follows UNHCR's fair-use guidance)
+- **pandas** for schema checks, removal of duplicate aggregation levels, aggregation, year-on-year change and compound annual growth rate (CAGR)
 - **matplotlib** for stacked areas, ranked bars, trend lines and a heatmap
 - Auto-generated key-figure sentences, so written findings always match the data
 
@@ -48,13 +50,15 @@ Two queries are used: **A**, people in African countries of asylum (this include
 
 | Decision | Choice | Reason |
 |---|---|---|
-| Geography | 54 African states by ISO3 code | Clear and reproducible. Western Sahara excluded because UNHCR reports it differently. |
-| Population groups | Refugees + asylum-seekers + IDPs | Matches the question. Other groups remain in the data but are not in the headline total. |
-| Host view | Group by country of asylum | UNHCR reports IDPs under the country where they are displaced. |
-| Origin view | Group by country of origin | Shows which crises generate cross-border movement. |
-| Missing values | Set to 0 for summing only, and flagged | A zero may mean "not reported", so coverage is checked separately. |
-| Growth rates | Percentage growth only where the base-year total is at least 10,000 | Avoids misleading percentages from tiny starting numbers. |
-| Views A and B | Never added together | A refugee appears in both views, so adding them would double count. |
+| Geography | 54 African states by ISO3 code | Clear and reproducible. Western Sahara excluded because it is reported differently. |
+| Population groups | `REF_UNHCR`, `ASY`, `IDP_IDMC` (falls back to `IDP_UNHCR` if needed) | Matches the question. `IDP_IDMC` is the series UNHCR uses for global displacement totals. |
+| Time | Year-end (December) values only | The portal mixes year-end and mid-year points. Mixing them creates false jumps. |
+| Double counting | Keep total (`_T`) rows for sex, age and origin breakdowns | The raw file stores every level of disaggregation, so summing all rows would count people several times. |
+| Host view | Group by country of asylum | IDPs are reported in the country where they are displaced. |
+| Origin view | Group by country of origin, refugees and asylum-seekers only | IDPs have not crossed a border. |
+| Missing values | Treated as 0 for summing, with a coverage check | A missing record may mean "not reported". |
+| Growth rates | Percentage growth only where the base-year total is at least 10,000 | Avoids misleading percentages from small numbers. |
+| Views A and B | Never added together | A refugee appears in both views. |
 
 ## 5. Findings
 
@@ -88,6 +92,8 @@ Add these after running the notebook (they are created in `project-1-displacemen
 - **Estimates, not exact counts.** Figures come from government and UNHCR registration, can be revised, and vary in quality by country.
 - **Definitions differ.** IDP figures depend on national assessment methods and timing.
 - **Zero can mean "not reported".** This may understate some country-years.
+- **Coverage changes over time.** If more countries start reporting a group, totals can rise without displacement changing (see the coverage chart).
+- **Year-end only.** Mid-year points are excluded from trends.
 - **Stock, not flow.** The data show year-end totals, not how many people were newly displaced in the year.
 - **Registration is not need.** The data show who is counted, not how severe needs are or how good the response is.
 - **Description, not explanation.** The analysis shows patterns. Causes require external context.
@@ -137,7 +143,7 @@ I designed the question, selected and cleaned the data, wrote all code, produced
 
 ## 11. Skills demonstrated
 
-API data collection | Data cleaning and validation | Exploratory analysis | Time-series and growth analysis | Data visualisation | Documentation and communication of findings | Responsible use of public humanitarian data
+Bulk data download via API | Data cleaning and validation | Exploratory analysis | Time-series and growth analysis | Data visualisation | Documentation and communication of findings | Responsible use of public humanitarian data
 
 ---
 *Data: UNHCR Refugee Statistics. Not affiliated with or endorsed by UNHCR.*
